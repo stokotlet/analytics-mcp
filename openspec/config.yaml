@@ -4,7 +4,7 @@ context: |
   Project: analytics-mcp, a small MCP server in Go that lets AI agents query analytics events.
   Go: latest stable version, standard library first.
   MCP: official SDK github.com/modelcontextprotocol/go-sdk, stdio transport.
-  Storage: SQLite via modernc.org/sqlite (pure Go, no CGO), seeded with demo events.
+  Demo events are kept in memory (no database for now).
   Errors: wrap with fmt.Errorf("...: %w", err); never panic in tool handlers.
   Tests: table-driven, standard testing package.
   This is a small demo project: avoid extra dependencies and frameworks.
@@ -15,6 +15,8 @@ rules:
     - Keep scope small and list what is out of scope explicitly
   specs:
     - Describe only behavior visible to the MCP client; no Go types, libraries or SQL
-    - Every requirement needs at least one success scenario and one error scenario
+    - Keep specs lightweight: at most 4 requirements, 1-3 scenarios each
+  design:
+    - Keep it short: key decisions only, under 40 lines
   tasks:
-    - Each task group includes its own tests
+    - At most 8 tasks; each task group includes its own tests
