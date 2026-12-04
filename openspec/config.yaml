@@ -15,9 +15,9 @@ rules:
     - Keep scope small and list what is out of scope explicitly
   specs:
     - Describe only behavior visible to the MCP client; no Go types, libraries or SQL
-    - Keep specs lightweight: at most 4 requirements per change, at most 3 new scenarios per requirement
+    - "Keep specs lightweight: at most 4 requirements per change, at most 3 new scenarios per requirement"
     - In MODIFIED requirements, always keep every existing scenario
   design:
-    - Keep it short: key decisions only, under 40 lines
+    - "Keep it short: key decisions only, under 40 lines"
   tasks:
     - At most 8 tasks; each task group includes its own tests
