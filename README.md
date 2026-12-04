@@ -73,3 +73,14 @@ go test ./...
 ```
 
 `go test -short ./...` skips the test that builds the binary and drives it over stdio.
+
+## Development
+
+This project is developed spec-first with [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+
+- `openspec/specs/` describes how the server behaves now.
+- `openspec/changes/archive/` holds every completed change: its proposal, design, tasks and spec delta.
+- `openspec/config.yaml` holds the project context and rules for the AI agent.
+
+To make a change: `/openspec-propose`, review the plan, `/openspec-apply-change`, then `/openspec-archive-change`.
+Validate specs with `openspec validate --all --strict`.
