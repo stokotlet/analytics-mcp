@@ -1,32 +1,20 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Project: analytics-mcp, a small MCP server in Go that lets AI agents query analytics events.
+  Go: latest stable version, standard library first.
+  MCP: official SDK github.com/modelcontextprotocol/go-sdk, stdio transport.
+  Storage: SQLite via modernc.org/sqlite (pure Go, no CGO), seeded with demo events.
+  Errors: wrap with fmt.Errorf("...: %w", err); never panic in tool handlers.
+  Tests: table-driven, standard testing package.
+  This is a small demo project: avoid extra dependencies and frameworks.
+  Write all OpenSpec artifacts in English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - Keep scope small and list what is out of scope explicitly
+  specs:
+    - Describe only behavior visible to the MCP client; no Go types, libraries or SQL
+    - Every requirement needs at least one success scenario and one error scenario
+  tasks:
+    - Each task group includes its own tests
