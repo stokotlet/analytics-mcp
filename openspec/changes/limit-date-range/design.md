@@ -11,9 +11,9 @@ Input checks live in `validateInput` in `tool.go`. It checks for empty inputs, t
 
 ## Decisions
 
-- **Counting days.** `days := int(to.Sub(from)/(24*time.Hour)) + 1`. Both dates are UTC midnights, so the difference is a whole number of days. The `+ 1` counts both ends, so `2026-10-01` through `2026-10-31` is 31 days. A named constant, `maxRangeDays = 31`, holds the limit. *Alternative:* `to.After(from.AddDate(0, 0, maxRangeDays-1))` would avoid the division, but the message needs the actual length anyway.
+- **Counting days.** `days := int((to.Unix()-from.Unix())/86400) + 1`. Both dates are UTC midnights, so the difference is a whole number of days. The `+ 1` counts both ends, so `2026-10-01` through `2026-10-31` is 31 days. A named constant, `maxRangeDays = 31`, holds the limit. *Alternative:* `to.Sub(from)` was the first choice, but its `Duration` saturates after about 292 years, so a range like `0001-01-01` to `9999-12-31` would report 106752 days instead of 3652059. *Alternative:* `to.After(from.AddDate(0, 0, maxRangeDays-1))` would avoid the division, but the message needs the actual length anyway.
 - **Order.** The length check runs after the `from`-after-`to` check, so a reversed range keeps its existing error and never reports a negative length.
-- **Message.** `date range 2026-10-01 to 2026-11-01 covers 32 days; the maximum is 31 days`. It shows the length the client asked for and the limit, so an agent can split the question without guessing. Like the other validation errors, the handler prefixes it with `invalid count_events input: `.
+- **Message.** `date range 2026-10-01 to 2026-11-01 covers 32 days; the maximum is 31 days`. It shows the length the client asked for and the limit, so an agent can split the question without guessing. Like the other validation errors, the handler prefixes it with `invalid count_events input:`.
 - **Description.** `countEventsDescription` appends `A range may cover at most 31 days.`, built from `maxRangeDays`, so the text can't drift from the check.
 
 ## Risks / Trade-offs

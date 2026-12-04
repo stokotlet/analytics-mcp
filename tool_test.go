@@ -101,7 +101,7 @@ func TestListTools(t *testing.T) {
 		}
 	}
 
-	for _, want := range []string{"page_view", "signup", "purchase", "2026-11-01", "2026-11-30", "YYYY-MM-DD"} {
+	for _, want := range []string{"page_view", "signup", "purchase", "2026-11-01", "2026-11-30", "YYYY-MM-DD", "31 days"} {
 		if !strings.Contains(tool.Description, want) {
 			t.Errorf("description %q does not mention %q", tool.Description, want)
 		}
@@ -175,6 +175,31 @@ func TestCallCountEvents(t *testing.T) {
 			name:    "unknown event type with from after to is still an error",
 			args:    map[string]any{"event_type": "no_such_event", "from": "2026-11-30", "to": "2026-11-01"},
 			wantErr: []string{"must not be after"},
+		},
+		{
+			name:      "range of exactly 31 days",
+			args:      map[string]any{"event_type": "signup", "from": "2026-10-01", "to": "2026-10-31"},
+			wantCount: 0,
+		},
+		{
+			name:      "31-day range covering the whole demo window",
+			args:      map[string]any{"event_type": "signup", "from": "2026-11-01", "to": "2026-12-01"},
+			wantCount: 90,
+		},
+		{
+			name:    "range longer than 31 days",
+			args:    map[string]any{"event_type": "signup", "from": "2026-10-01", "to": "2026-11-01"},
+			wantErr: []string{"32 days", "the maximum is 31 days"},
+		},
+		{
+			name:    "very wide range reports its true length",
+			args:    map[string]any{"event_type": "signup", "from": "0001-01-01", "to": "9999-12-31"},
+			wantErr: []string{"3652059 days", "the maximum is 31 days"},
+		},
+		{
+			name:    "long reversed range gets the reversed-range error",
+			args:    map[string]any{"event_type": "signup", "from": "2026-12-31", "to": "2026-01-01"},
+			wantErr: []string{"must not be after", "2026-12-31", "2026-01-01"},
 		},
 	}
 	for _, tt := range tests {

@@ -34,7 +34,7 @@ claude mcp add analytics -- /absolute/path/to/analytics-mcp
 
 ## The `count_events` tool
 
-Returns how many events of one type happened between two dates, including both dates.
+Returns how many events of one type happened between two dates, including both dates. A range may cover at most 31 days.
 
 | Input | Required | Format |
 |---|---|---|
@@ -54,6 +54,7 @@ These cases return a tool error that names the problem:
 - a missing or empty input
 - a date that is not a real `YYYY-MM-DD` calendar date, such as `2026/11/01` or `2026-02-30`
 - `from` later than `to`
+- a range longer than 31 days, counting both `from` and `to`. For example, `2026-10-01` to `2026-11-01` returns `date range 2026-10-01 to 2026-11-01 covers 32 days; the maximum is 31 days`, while `2026-10-01` to `2026-10-31` (exactly 31 days) is allowed
 
 ## Demo data
 

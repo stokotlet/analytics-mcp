@@ -11,7 +11,13 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const dateLayout = "2006-01-02"
+const (
+	dateLayout = "2006-01-02"
+
+	// maxRangeDays is the longest range count_events accepts, counting both
+	// from and to.
+	maxRangeDays = 31
+)
 
 // countEventsInput is the input of count_events. No field has omitempty, so
 // the SDK advertises all three as required and rejects calls that omit one.
@@ -36,8 +42,9 @@ func addCountEventsTool(server *mcp.Server, events []Event) {
 // countEventsDescription describes the tool, listing the event types and date
 // window found in events so the description cannot drift from the data.
 func countEventsDescription(events []Event) string {
-	desc := "Count how many analytics events of one type happened between two dates, " +
-		"including both dates. Dates are YYYY-MM-DD, in UTC. An unknown event type returns 0."
+	desc := fmt.Sprintf("Count how many analytics events of one type happened between two dates, "+
+		"including both dates. Dates are YYYY-MM-DD, in UTC. A range may cover at most %d days. "+
+		"An unknown event type returns 0.", maxRangeDays)
 	if len(events) == 0 {
 		return desc + " There are no events."
 	}
@@ -70,8 +77,9 @@ func countEventsHandler(events []Event) mcp.ToolHandlerFor[countEventsInput, cou
 }
 
 // validateInput checks, in order, that no input is empty, that both dates are
-// YYYY-MM-DD calendar dates, and that from is not after to. It returns the
-// half-open interval [start, end) covering from through to.
+// YYYY-MM-DD calendar dates, that from is not after to, and that the range
+// covers at most maxRangeDays days. It returns the half-open interval
+// [start, end) covering from through to.
 func validateInput(in countEventsInput) (start, end time.Time, err error) {
 	var empty []string
 	for _, f := range []struct{ name, value string }{
@@ -94,6 +102,14 @@ func validateInput(in countEventsInput) (start, end time.Time, err error) {
 	}
 	if from.After(to) {
 		return time.Time{}, time.Time{}, fmt.Errorf("from (%s) must not be after to (%s)", in.From, in.To)
+	}
+	// Both dates are UTC midnights, so the difference is a whole number of
+	// days; + 1 counts both ends. Unix seconds are used rather than to.Sub,
+	// whose Duration saturates after about 292 years and would misreport the
+	// length of a very wide range.
+	if days := int((to.Unix()-from.Unix())/(24*60*60)) + 1; days > maxRangeDays {
+		return time.Time{}, time.Time{}, fmt.Errorf("date range %s to %s covers %d days; the maximum is %d days",
+			in.From, in.To, days, maxRangeDays)
 	}
 	return from, to.AddDate(0, 0, 1), nil
 }
